@@ -1396,3 +1396,65 @@ body.woocommerce-order-received .cc-paid-go {
 }
 
 body.woocommerce-order-received .cc-sent-go { margin: var(--cc-space-20) 0 0; }
+
+/* --- beside the cards at the checkout: fixed, and the way to change them ---
+   Every token carries a plain value behind it: the block checkout is a page
+   nothing guarantees tokens.css is on. */
+
+body.woocommerce-page .cc-basket-note {
+	box-sizing: border-box;
+	max-width: 1100px;
+	margin: 0 auto var(--cc-space-24, 24px);
+	padding: var(--cc-space-16, 16px) var(--cc-space-20, 20px);
+	border: 1px solid var(--cc-border-subtle, #E4E2DC);
+	border-radius: var(--cc-radius-lg, 12px);
+	background: var(--cc-bg-subtle, #F7F6F3);
+	font-family: Inter, system-ui, sans-serif;
+	text-align: left;
+}
+
+body.woocommerce-page .cc-basket-note-head {
+	margin: 0 0 var(--cc-space-4, 4px);
+	font-size: 16px;
+	line-height: 24px;
+	font-weight: 600;
+	color: var(--cc-text-primary, #14231B);
+}
+
+body.woocommerce-page .cc-basket-note-blurb {
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--cc-text-secondary, #57554F);
+}
+
+body.woocommerce-page .cc-basket-note-go {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cc-space-8, 8px) var(--cc-space-20, 20px);
+	margin: var(--cc-space-12, 12px) 0 0;
+	font-size: 14px;
+	line-height: 20px;
+}
+
+body.woocommerce-page .cc-basket-note-label { color: var(--cc-text-secondary, #57554F); }
+
+body.woocommerce-page .cc-basket-note-link {
+	font-weight: 600;
+	color: var(--cc-green-600, #0F5A43);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+body.woocommerce-page .cc-basket-qty { font-variant-numeric: tabular-nums; }
+
+/* The block basket draws its own remove link, which nothing on the server
+   can take off. It would do nothing — the line is put straight back — so
+   it is not offered. */
+body.woocommerce-page.cc-basket-fixed .wc-block-cart-item__remove-link { display: none !important; }
+
+@media (max-width: 480px) {
+	body.woocommerce-page .cc-basket-note { padding: var(--cc-space-12, 12px) var(--cc-space-16, 16px); }
+	body.woocommerce-page .cc-basket-note-go { flex-direction: column; align-items: flex-start; gap: var(--cc-space-8, 8px); }
+}

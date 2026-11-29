@@ -105,16 +105,17 @@ class CardsCo_Checkout {
 	}
 
 	/**
-	 * Put the cards in the cart and say where to go next.
+	 * What an occasion's basket must hold: a line for each design.
+	 *
+	 * One card is written for each person, so this is worked out from the
+	 * people on the occasion and never from the basket. start() fills the
+	 * basket from it, and CardsCo_Basket holds the basket to it after —
+	 * the same answer both times, because it is asked in one place.
 	 *
 	 * @param array $programme Programme row.
-	 * @return string|WP_Error The checkout address.
+	 * @return array[]|WP_Error Each line: product, qty. Or why it cannot be bought.
 	 */
-	public static function start( array $programme ) {
-		if ( ! self::available() ) {
-			return new WP_Error( 'cardsco_no_shop', __( 'The shop is not available right now. Try again shortly.', 'cardsco' ) );
-		}
-
+	public static function programme_lines( array $programme ) {
 		if ( ! CardsCo_Programme::designs( $programme ) ) {
 			return new WP_Error( 'cardsco_no_card', __( 'Pick a card before paying.', 'cardsco' ) );
 		}
@@ -207,6 +208,26 @@ class CardsCo_Checkout {
 
 		if ( ! $lines ) {
 			return new WP_Error( 'cardsco_no_card', __( 'Pick a card before paying.', 'cardsco' ) );
+		}
+
+		return $lines;
+	}
+
+	/**
+	 * Put the cards in the cart and say where to go next.
+	 *
+	 * @param array $programme Programme row.
+	 * @return string|WP_Error The checkout address.
+	 */
+	public static function start( array $programme ) {
+		if ( ! self::available() ) {
+			return new WP_Error( 'cardsco_no_shop', __( 'The shop is not available right now. Try again shortly.', 'cardsco' ) );
+		}
+
+		$lines = self::programme_lines( $programme );
+
+		if ( is_wp_error( $lines ) ) {
+			return $lines;
 		}
 
 		if ( is_null( WC()->cart ) ) {
@@ -348,20 +369,14 @@ class CardsCo_Checkout {
 	}
 
 	/**
-	 * Put a campaign in the basket and hand back the checkout.
+	 * What a campaign's basket must hold: a line for each design.
 	 *
-	 * The same shape as an occasion: the campaign's id rides on the basket
-	 * line, survives into the order, and the scheduling happens on the back
-	 * of the payment rather than here.
+	 * @see programme_lines()
 	 *
-	 * @param array $campaign The campaign being paid for.
-	 * @return string|WP_Error The checkout URL.
+	 * @param array $campaign The campaign.
+	 * @return array[]|WP_Error Each line: product id, then quantity. Or why it cannot be bought.
 	 */
-	public static function start_campaign( array $campaign ) {
-		if ( ! self::available() ) {
-			return new WP_Error( 'cardsco_no_shop', __( 'The shop is not available right now. Try again shortly.', 'cardsco' ) );
-		}
-
+	public static function campaign_lines( array $campaign ) {
 		$card_id = (int) $campaign['card_id'];
 
 		if ( ! $card_id ) {
@@ -428,6 +443,30 @@ class CardsCo_Checkout {
 			return new WP_Error( 'cardsco_no_product', __( 'That card cannot be bought at the moment. Pick another, or tell us.', 'cardsco' ) );
 		}
 
+		return $lines;
+	}
+
+	/**
+	 * Put a campaign in the basket and hand back the checkout.
+	 *
+	 * The same shape as an occasion: the campaign's id rides on the basket
+	 * line, survives into the order, and the scheduling happens on the back
+	 * of the payment rather than here.
+	 *
+	 * @param array $campaign The campaign being paid for.
+	 * @return string|WP_Error The checkout URL.
+	 */
+	public static function start_campaign( array $campaign ) {
+		if ( ! self::available() ) {
+			return new WP_Error( 'cardsco_no_shop', __( 'The shop is not available right now. Try again shortly.', 'cardsco' ) );
+		}
+
+		$lines = self::campaign_lines( $campaign );
+
+		if ( is_wp_error( $lines ) ) {
+			return $lines;
+		}
+
 		if ( is_null( WC()->cart ) ) {
 			return new WP_Error( 'cardsco_no_cart', __( 'The basket is not ready. Try again shortly.', 'cardsco' ) );
 		}
@@ -485,10 +524,17 @@ class CardsCo_Checkout {
 			return;
 		}
 
-		foreach ( WC()->cart->get_cart() as $key => $line ) {
-			if ( isset( $line[ self::CAMPAIGN ] ) && ( ! $campaign_id || (int) $line[ self::CAMPAIGN ] === (int) $campaign_id ) ) {
-				WC()->cart->remove_cart_item( $key );
+		/* Ours to take out. CardsCo_Basket puts back only what a customer removed. */
+		CardsCo_Basket::ours( true );
+
+		try {
+			foreach ( WC()->cart->get_cart() as $key => $line ) {
+				if ( isset( $line[ self::CAMPAIGN ] ) && ( ! $campaign_id || (int) $line[ self::CAMPAIGN ] === (int) $campaign_id ) ) {
+					WC()->cart->remove_cart_item( $key );
+				}
 			}
+		} finally {
+			CardsCo_Basket::ours( false );
 		}
 	}
 
@@ -688,14 +734,21 @@ class CardsCo_Checkout {
 			return;
 		}
 
-		foreach ( WC()->cart->get_cart() as $key => $line ) {
-			if ( ! isset( $line[ self::PROGRAMME ] ) ) {
-				continue;
-			}
+		/* Ours to take out. CardsCo_Basket puts back only what a customer removed. */
+		CardsCo_Basket::ours( true );
 
-			if ( ! $programme_id || (int) $line[ self::PROGRAMME ] === (int) $programme_id ) {
-				WC()->cart->remove_cart_item( $key );
+		try {
+			foreach ( WC()->cart->get_cart() as $key => $line ) {
+				if ( ! isset( $line[ self::PROGRAMME ] ) ) {
+					continue;
+				}
+
+				if ( ! $programme_id || (int) $line[ self::PROGRAMME ] === (int) $programme_id ) {
+					WC()->cart->remove_cart_item( $key );
+				}
 			}
+		} finally {
+			CardsCo_Basket::ours( false );
 		}
 	}
 

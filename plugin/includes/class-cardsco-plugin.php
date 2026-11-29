@@ -35,6 +35,7 @@ class CardsCo_Plugin {
 		CardsCo_Shop::init();
 		CardsCo_Download::init();
 		CardsCo_Checkout::init();
+		CardsCo_Basket::init();
 		CardsCo_Renewal::init();
 		CardsCo_Send::init();
 
