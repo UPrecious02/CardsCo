@@ -982,6 +982,14 @@ class CardsCo_Shortcodes {
 	 * @return string
 	 */
 	public function setup( $atts ) {
+		/*
+		 * So that "Edit this order" at the checkout can lead back here.
+		 * Every other screen wrote its address down; this one did not, so
+		 * on a site built in a page builder an occasion's basket had no
+		 * way back to its own card and people steps.
+		 */
+		self::remember_page( 'cardsco_setup' );
+
 		self::enqueue();
 
 		/*
