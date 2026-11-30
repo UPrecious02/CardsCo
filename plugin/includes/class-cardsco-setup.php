@@ -656,14 +656,10 @@ class CardsCo_Setup {
 		 * Merge tags are a different thing and are left alone: {first name}
 		 * is filled in from the recipient when the card is written.
 		 */
-		if ( preg_match( '/\[([^\]]{1,40})\]/', $text, $placeholder ) ) {
-			$fail(
-				sprintf(
-					/* translators: %s: the placeholder still in the message, e.g. "offer". */
-					__( 'Replace [%s] with your own words before saving — anything in square brackets gets written onto the card exactly as it reads.', 'cardsco' ),
-					$placeholder[1]
-				)
-			);
+		$blank = CardsCo_Merge::blanks_problem( $text );
+
+		if ( '' !== $blank ) {
+			$fail( $blank );
 		}
 
 		/*

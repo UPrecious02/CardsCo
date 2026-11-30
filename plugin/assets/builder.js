@@ -153,6 +153,48 @@ window.CardsCo.add( function () {
 
 	if ( text ) {
 		/*
+		 * The messages offered to start from leave [square brackets] for
+		 * the sender's own words. Nothing fills those in, and the step will
+		 * not be left with one still there — so each box says which are
+		 * left as it is typed in, before the button is pressed and not
+		 * after.
+		 */
+		var blanks = function ( area ) {
+			var found = ( area.value.match( /\[[^\[\]]{1,40}\]/g ) || [] ).filter( function ( one, at, all ) {
+				return all.indexOf( one ) === at;
+			} );
+			var note = area.parentNode.querySelector( '[data-cc-blanks]' );
+
+			if ( ! note ) {
+				note = document.createElement( 'p' );
+				note.className = 'cc-bd-hint cc-bd-hint-bad';
+				note.setAttribute( 'data-cc-blanks', '' );
+				note.setAttribute( 'role', 'status' );
+				area.parentNode.insertBefore( note, area.nextSibling );
+			}
+
+			var last = found.pop();
+
+			note.hidden = ! last;
+			note.textContent = last
+				? 'Replace ' + ( found.length ? found.join( ', ' ) + ' and ' : '' ) + last + ' with your own words.'
+				: '';
+			area.classList.toggle( 'is-bad', !! last );
+		};
+
+		var allBlanks = function () {
+			Array.prototype.forEach.call( document.querySelectorAll( 'textarea[data-cc-text]' ), blanks );
+		};
+
+		document.addEventListener( 'input', function ( e ) {
+			if ( e.target && e.target.matches && e.target.matches( 'textarea[data-cc-text]' ) ) {
+				blanks( e.target );
+			}
+		} );
+
+		allBlanks();
+
+		/*
 		 * With several message boxes on the page, a merge field goes into
 		 * whichever one was last typed in — not always the first.
 		 */
@@ -189,6 +231,7 @@ window.CardsCo.add( function () {
 				var id = 'cc-bd-more-' + boxes.length;
 
 				area.value = '';
+				blanks( area );
 				area.id = id;
 
 				if ( label ) {
@@ -216,6 +259,7 @@ window.CardsCo.add( function () {
 				 */
 				if ( typeof at === 'number' && typeof to === 'number' ) {
 					text.value = text.value.slice( 0, at ) + token + text.value.slice( to );
+					blanks( text );
 					text.selectionStart = at + token.length;
 					text.selectionEnd = at + token.length;
 				} else {
@@ -234,6 +278,7 @@ window.CardsCo.add( function () {
 				var into = ( text !== first && '' === text.value.trim() ) ? text : first;
 
 				into.value = btn.getAttribute( 'data-cc-fill' ) || '';
+				blanks( into );
 				into.focus();
 				into.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 			} );

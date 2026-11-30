@@ -6837,6 +6837,8 @@ fieldset.cc-bd-field { padding: 0; border: 0; min-width: 0; }
 }
 
 #cc-bd-date.is-bad,
+.cc-bd-field textarea.is-bad,
+.cc-bd-more-one textarea.is-bad,
 .cc-bd-field input.is-bad {
 	border-color: var(--cc-status-error-solid);
 	background: var(--cc-status-error-bg);

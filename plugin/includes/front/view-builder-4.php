@@ -83,6 +83,9 @@ $cc_max = $cc_max > 0 ? $cc_max : 400;
 	$cc_all   = CardsCo_Campaign::messages( $campaign );
 	$cc_more  = array_slice( $cc_all, 1 );
 	$cc_wrong = CardsCo_Campaign::mix_problems( $campaign, 'messages' );
+
+	/* Blanks are said under the box they are in; said here as well, the same sentence is on the page three times. */
+	$cc_wrong = array_values( array_diff( $cc_wrong, array( CardsCo_Merge::blanks_problem( CardsCo_Campaign::messages( $campaign ) ) ) ) );
 	?>
 	<?php if ( $cc_room > 1 || $cc_more ) : ?>
 		<input type="hidden" name="cc_messages" value="1" />

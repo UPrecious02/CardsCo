@@ -758,6 +758,13 @@ class CardsCo_Campaign {
 			$messages = self::messages( $campaign );
 			$limit    = self::message_limit( $campaign );
 
+			/* A starter message with its blanks still in it. See CardsCo_Merge::blanks(). */
+			$blank = CardsCo_Merge::blanks_problem( $messages );
+
+			if ( '' !== $blank ) {
+				$problems[] = $blank;
+			}
+
 			if ( count( $messages ) > $limit ) {
 				$problems[] = 1 === $limit
 					? __( 'This order takes one message. Several messages are for bulk orders: 25 cards or more, sent to one address.', 'cardsco' )

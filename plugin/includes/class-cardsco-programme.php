@@ -1207,6 +1207,13 @@ class CardsCo_Programme {
 			}
 		}
 
+		/* A starter message with its blanks still in it. See CardsCo_Merge::blanks(). */
+		$blank = 'designs' === $what ? '' : CardsCo_Merge::blanks_problem( $messages );
+
+		if ( '' !== $blank ) {
+			$problems[] = $blank;
+		}
+
 		$most = self::message_limit( $programme, $quantity );
 
 		if ( count( $messages ) > $most ) {

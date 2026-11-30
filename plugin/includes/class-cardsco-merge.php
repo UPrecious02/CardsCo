@@ -21,6 +21,71 @@ class CardsCo_Merge {
 	const PATTERN = '/\{\s*([A-Za-z][A-Za-z0-9 _\-]{0,40}?)\s*\}/';
 
 	/**
+	 * Matches [offer], [product or service] and the rest: the blanks a
+	 * starter message leaves for the sender to fill in.
+	 */
+	const BLANK = '/\[[^\[\]]{1,40}\]/';
+
+	/**
+	 * The blanks still left in some wording.
+	 *
+	 * The messages we offer to start from carry [square brackets] where
+	 * the sender's own words go — an offer, a date, a discount code.
+	 * Nothing fills those in. A pen writes them in ink exactly as they
+	 * read, on a card that goes in the post, so "Enjoy [exclusive offer]
+	 * on [product or service]" has to be stopped before it is paid for
+	 * and not discovered by the person who opens it.
+	 *
+	 * Merge tags are a different thing and are not found here:
+	 * {first name} is filled in from each person when the card is written.
+	 *
+	 * @param string|string[] $text One message, or several.
+	 * @return string[] Each blank once, brackets and all, in the order met.
+	 */
+	public static function blanks( $text ) {
+		$found = array();
+
+		foreach ( (array) $text as $one ) {
+			if ( is_string( $one ) && preg_match_all( self::BLANK, $one, $hits ) ) {
+				foreach ( $hits[0] as $hit ) {
+					$found[ $hit ] = true;
+				}
+			}
+		}
+
+		return array_keys( $found );
+	}
+
+	/**
+	 * What to say about them, or nothing when there are none.
+	 *
+	 * One sentence, the same wherever a message is checked: as it is
+	 * written, when the step is left, and again before paying.
+	 *
+	 * @param string|string[] $text One message, or several.
+	 * @return string
+	 */
+	public static function blanks_problem( $text ) {
+		$blanks = self::blanks( $text );
+
+		if ( ! $blanks ) {
+			return '';
+		}
+
+		$last = array_pop( $blanks );
+		$list = $blanks
+			/* translators: 1: a list of placeholders, 2: the last one. */
+			? sprintf( __( '%1$s and %2$s', 'cardsco' ), implode( ', ', $blanks ), $last )
+			: $last;
+
+		return sprintf(
+			/* translators: %s: the placeholders still in the message, e.g. "[offer] and [date]". */
+			__( 'Replace %s with your own words. Anything left in square brackets is written onto the card exactly as it reads.', 'cardsco' ),
+			$list
+		);
+	}
+
+	/**
 	 * The fields a message may use.
 	 *
 	 * `needs_data` marks a field whose source is not settled yet, so the

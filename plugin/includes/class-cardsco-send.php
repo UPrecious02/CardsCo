@@ -933,6 +933,11 @@ class CardsCo_Send {
 					return false;
 				}
 
+				/* A starter message with its blanks still in it. See CardsCo_Merge::blanks(). */
+				if ( CardsCo_Merge::blanks( array( $cc_said, $cc_sign ) ) ) {
+					return false;
+				}
+
 				return '' !== $cc_said;
 
 			case 3:
@@ -1749,6 +1754,12 @@ class CardsCo_Send {
 						$cc_n,
 						$cc_max
 					);
+				}
+
+				$cc_blank = CardsCo_Merge::blanks_problem( array( $cc_msg, $cc_sig ) );
+
+				if ( '' !== $cc_blank ) {
+					return $cc_blank;
 				}
 
 				return __( 'Write something before carrying on.', 'cardsco' );
