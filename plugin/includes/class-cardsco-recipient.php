@@ -61,9 +61,17 @@ class CardsCo_Recipient {
 		$row['created_at'] = cardsco_now();
 		$row['updated_at'] = cardsco_now();
 
-		$duplicate = self::find_duplicate( $company_id, $row['first_name'], $row['last_name'], $row['address_hash'], 0, (string) ( $row['email'] ?? '' ) );
+		/*
+		 * Only looked for when finding one would stop the save. A caller
+		 * that allows duplicates has done its own matching — a file of 200
+		 * people was paying for two lookups a row whose answer was thrown
+		 * away.
+		 */
+		$duplicate = empty( $data['allow_duplicate'] )
+			? self::find_duplicate( $company_id, $row['first_name'], $row['last_name'], $row['address_hash'], 0, (string) ( $row['email'] ?? '' ) )
+			: 0;
 
-		if ( $duplicate && empty( $data['allow_duplicate'] ) ) {
+		if ( $duplicate ) {
 			return new WP_Error(
 				'cardsco_recipient_duplicate',
 				__( 'This person is already on the list.', 'cardsco' ),
@@ -83,16 +91,19 @@ class CardsCo_Recipient {
 			CardsCo_Segment::set_for_recipient( $recipient_id, (array) $data['segments'], $company_id );
 		}
 
-		cardsco_log(
-			array(
-				'company_id'  => $company_id,
-				'object_type' => 'recipient',
-				'object_id'   => $recipient_id,
-				'action'      => 'created',
-				/* translators: %s: recipient name. */
-				'summary'     => sprintf( __( '%s added', 'cardsco' ), trim( $row['first_name'] . ' ' . $row['last_name'] ) ),
-			)
-		);
+		/* A file being read says so once for all of it, not once a person. */
+		if ( empty( $data['quiet'] ) ) {
+			cardsco_log(
+				array(
+					'company_id'  => $company_id,
+					'object_type' => 'recipient',
+					'object_id'   => $recipient_id,
+					'action'      => 'created',
+					/* translators: %s: recipient name. */
+					'summary'     => sprintf( __( '%s added', 'cardsco' ), trim( $row['first_name'] . ' ' . $row['last_name'] ) ),
+				)
+			);
+		}
 
 		return $recipient_id;
 	}

@@ -32,6 +32,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class CardsCo_Basket {
 
+	/** Late enough on render_block to come after everything WooCommerce does to its own blocks. */
+	const AFTER_WOO = 99999;
+
 	/** @var int Above zero while the plugin itself is changing the basket. */
 	protected static $ours = 0;
 
@@ -57,7 +60,14 @@ class CardsCo_Basket {
 		// The way back.
 		add_action( 'woocommerce_before_cart', array( __CLASS__, 'print_note' ), 5 );
 		add_action( 'woocommerce_before_checkout_form', array( __CLASS__, 'print_note' ), 5 );
-		add_filter( 'render_block', array( __CLASS__, 'note_on_block' ), 10, 2 );
+		/*
+		 * Last, and it has to be. WooCommerce finishes its own work on the
+		 * basket and checkout blocks' markup through this same filter, and
+		 * expects what it is handed to begin with the block. Put in front
+		 * any earlier, the note took that place: on WooCommerce 11 the
+		 * checkout then drew its grey placeholders and never filled them in.
+		 */
+		add_filter( 'render_block', array( __CLASS__, 'note_on_block' ), self::AFTER_WOO, 2 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 	}
 

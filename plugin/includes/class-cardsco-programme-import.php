@@ -268,6 +268,23 @@ class CardsCo_Programme_Import {
 
 		$recipient_ids = array();
 
+		/*
+		 * Everybody the company already has, read once. Each row used to
+		 * ask the database who it matched — twice — and then again on the
+		 * way in, so a list of 200 was some 1,200 round trips and the page
+		 * sat on "Reading your file…" while they were made. The matching is
+		 * the same; it is done here against what was read.
+		 */
+		$known = self::known_people( $company_id );
+
+		/*
+		 * And saved as one piece of work. Hundreds of separate saves each
+		 * wait on the disk; together they wait once. It also means a file
+		 * that fails halfway leaves nothing half-read behind.
+		 */
+		global $wpdb;
+		$wpdb->query( 'START TRANSACTION' );
+
 		foreach ( $csv->records() as $record ) {
 			$summary['total']++;
 
@@ -318,7 +335,7 @@ class CardsCo_Programme_Import {
 				$summary['addressed']++;
 			}
 
-			$existing = self::find_person( $company_id, $email, $first, $last );
+			$existing = self::match_person( $known, $email, $first, $last );
 
 			if ( $existing ) {
 				$recipient_id = (int) $existing;
@@ -344,8 +361,16 @@ class CardsCo_Programme_Import {
 					$fill['country'] = $country;
 				}
 
+				/* Only what the file changes. Saving back what is already there was a read and a write a row. */
+				foreach ( $fill as $cc_field => $cc_value ) {
+					if ( isset( $known['rows'][ $recipient_id ][ $cc_field ] ) && (string) $known['rows'][ $recipient_id ][ $cc_field ] === (string) $cc_value ) {
+						unset( $fill[ $cc_field ] );
+					}
+				}
+
 				if ( $fill ) {
 					CardsCo_Recipient::update( $recipient_id, $fill );
+					$known['rows'][ $recipient_id ] = array_merge( (array) ( $known['rows'][ $recipient_id ] ?? array() ), $fill );
 				}
 			} else {
 				$created = CardsCo_Recipient::create(
@@ -360,6 +385,7 @@ class CardsCo_Programme_Import {
 						'country'         => $country,
 						'source'          => 'import',
 						'allow_duplicate' => true,
+						'quiet'           => true,
 					)
 				);
 
@@ -375,6 +401,21 @@ class CardsCo_Programme_Import {
 
 				$recipient_id = (int) $created;
 				$summary['added']++;
+
+				/* So the same person twice in one file is one person, as before. */
+				self::remember_person(
+					$known,
+					array(
+						'id'         => $recipient_id,
+						'email'      => $email,
+						'first_name' => $first,
+						'last_name'  => $last,
+						'status'     => 'active',
+						'address'    => $address,
+						'postcode'   => $postcode,
+						'country'    => $country,
+					)
+				);
 			}
 
 			$recipient_ids[] = $recipient_id;
@@ -412,6 +453,24 @@ class CardsCo_Programme_Import {
 			$summary['with_date']++;
 		}
 
+		$wpdb->query( 'COMMIT' );
+
+		if ( $summary['added'] ) {
+			cardsco_log(
+				array(
+					'company_id'  => $company_id,
+					'object_type' => 'recipient',
+					'object_id'   => 0,
+					'action'      => 'imported',
+					'summary'     => sprintf(
+						/* translators: %s: how many people. */
+						_n( '%s person added from a file', '%s people added from a file', $summary['added'], 'cardsco' ),
+						number_format_i18n( $summary['added'] )
+					),
+				)
+			);
+		}
+
 		// The file holds names, so it does not stay on the server.
 		if ( $delete ) {
 			wp_delete_file( $path );
@@ -428,54 +487,101 @@ class CardsCo_Programme_Import {
 	}
 
 	/**
-	 * Find somebody already on the company's list.
+	 * Everybody a company has, laid out to be matched against.
 	 *
-	 * This step collects no address, so the usual name-plus-address match has
-	 * nothing to work with and would create everybody again on a second
-	 * upload. Here the email decides it when there is one, and the name alone
-	 * when there is not — which is what "Replace file" has to mean for a team
-	 * list that gets re-uploaded.
-	 *
-	 * The known limit: two people in the same company with exactly the same
-	 * name and no email collapse into one. Adding the second by hand keeps
-	 * them apart.
-	 *
-	 * @param int    $company_id Company ID.
-	 * @param string $email Email, may be empty.
-	 * @param string $first First name.
-	 * @param string $last Last name.
-	 * @return int Recipient ID, or 0.
+	 * @param int $company_id Company.
+	 * @return array{email:array<string,int>,name:array<string,int>,rows:array<int,array>}
 	 */
-	protected static function find_person( $company_id, $email, $first, $last ) {
+	protected static function known_people( $company_id ) {
 		global $wpdb;
 
-		$table      = cardsco_table( 'recipients' );
-		$company_id = absint( $company_id );
+		$known = array(
+			'email' => array(),
+			'name'  => array(),
+			'rows'  => array(),
+		);
 
-		if ( '' !== $email ) {
-			$found = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT id FROM {$table} WHERE company_id = %d AND email = %s LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL
-					$company_id,
-					$email
-				)
-			);
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT id, email, first_name, last_name, status, address, postcode, country FROM ' . cardsco_table( 'recipients' ) . ' WHERE company_id = %d ORDER BY id ASC', // phpcs:ignore WordPress.DB.PreparedSQL
+				absint( $company_id )
+			),
+			ARRAY_A
+		);
 
-			if ( $found ) {
-				return $found;
+		foreach ( (array) $rows as $row ) {
+			self::remember_person( $known, $row );
+		}
+
+		return $known;
+	}
+
+	/**
+	 * Add one person to what is known.
+	 *
+	 * The first to hold an email address or a name keeps it, which is the
+	 * one the database handed back when it was asked row by row.
+	 *
+	 * @param array $known By reference.
+	 * @param array $row   id, email, first_name, last_name, status, address, postcode, country.
+	 * @return void
+	 */
+	protected static function remember_person( array &$known, array $row ) {
+		$id    = (int) $row['id'];
+		$email = self::fold( (string) ( $row['email'] ?? '' ) );
+
+		if ( '' !== $email && ! isset( $known['email'][ $email ] ) ) {
+			$known['email'][ $email ] = $id;
+		}
+
+		/* By name, only somebody still on the list: an archived namesake is not this person. */
+		if ( 'active' === (string) ( $row['status'] ?? 'active' ) ) {
+			$name = self::fold( (string) ( $row['first_name'] ?? '' ) ) . '|' . self::fold( (string) ( $row['last_name'] ?? '' ) );
+
+			if ( ! isset( $known['name'][ $name ] ) ) {
+				$known['name'][ $name ] = $id;
 			}
 		}
 
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$table}
-				 WHERE company_id = %d AND first_name = %s AND last_name = %s AND status = 'active'
-				 LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL
-				$company_id,
-				$first,
-				$last
-			)
+		$known['rows'][ $id ] = array(
+			'address'  => (string) ( $row['address'] ?? '' ),
+			'postcode' => (string) ( $row['postcode'] ?? '' ),
+			'country'  => (string) ( $row['country'] ?? '' ),
 		);
+	}
+
+	/**
+	 * Who a row is, among the people already known: by email first, then by name.
+	 *
+	 * @param array  $known From known_people().
+	 * @param string $email Email, may be empty.
+	 * @param string $first First name.
+	 * @param string $last  Last name.
+	 * @return int Their id, or 0.
+	 */
+	protected static function match_person( array $known, $email, $first, $last ) {
+		$email = self::fold( (string) $email );
+
+		if ( '' !== $email && isset( $known['email'][ $email ] ) ) {
+			return (int) $known['email'][ $email ];
+		}
+
+		$name = self::fold( (string) $first ) . '|' . self::fold( (string) $last );
+
+		return (int) ( $known['name'][ $name ] ?? 0 );
+	}
+
+	/**
+	 * A name or an email address as the database compares it: capitals,
+	 * accents and the space after it making no difference.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	protected static function fold( $text ) {
+		$text = remove_accents( trim( (string) $text ) );
+
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text ) : strtolower( $text );
 	}
 
 	/**
