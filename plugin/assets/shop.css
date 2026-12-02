@@ -1403,8 +1403,10 @@ body.woocommerce-order-received .cc-sent-go { margin: var(--cc-space-20) 0 0; }
 
 body.woocommerce-page .cc-basket-note {
 	box-sizing: border-box;
-	max-width: 1100px;
-	margin: 0 auto var(--cc-space-24, 24px);
+	/* The same column as the checkout under it, so the two line up down both edges. */
+	width: calc(100% - 2 * var(--cc-shop-pad, 24px));
+	max-width: calc(var(--cc-shop-max, 1100px) - 2 * var(--cc-shop-pad, 24px));
+	margin: clamp(16px, 3vw, 32px) auto var(--cc-space-16, 16px);
 	padding: var(--cc-space-16, 16px) var(--cc-space-20, 20px);
 	border: 1px solid var(--cc-border-subtle, #E4E2DC);
 	border-radius: var(--cc-radius-lg, 12px);
@@ -1448,6 +1450,15 @@ body.woocommerce-page .cc-basket-note-link {
 }
 
 body.woocommerce-page .cc-basket-qty { font-variant-numeric: tabular-nums; }
+
+/* The checkout keeps room above itself for when it is the first thing on the
+   page. Under the note it is not, and that room was a hand's width of nothing
+   between the two. */
+body.woocommerce-page .cc-basket-note + .wp-block-woocommerce-checkout,
+body.woocommerce-page .cc-basket-note + .wp-block-woocommerce-cart {
+	margin-top: 0;
+	padding-top: 0;
+}
 
 /* The block basket draws its own remove link, which nothing on the server
    can take off. It would do nothing — the line is put straight back — so
