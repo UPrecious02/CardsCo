@@ -204,6 +204,20 @@ window.CardsCo.add( function () {
 			if ( name ) { name.textContent = file.name; }
 			if ( meta ) { meta.textContent = 'Reading your file…'; }
 
+			/*
+			 * Sent the way a button would send it, so everything that
+			 * listens for a form going — the unsaved-changes guard, the
+			 * ticks carried along with a campaign's upload — hears this
+			 * one too. A bare submit() tells nobody.
+			 */
+			if ( typeof form.requestSubmit === 'function' ) {
+				form.requestSubmit();
+				return;
+			}
+
+			var going = document.createEvent( 'Event' );
+			going.initEvent( 'submit', true, true );
+			form.dispatchEvent( going );
 			form.submit();
 		} );
 	} );

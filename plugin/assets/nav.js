@@ -381,7 +381,14 @@
 	 * back button, or closing the tab.
 	 */
 	( function () {
-		var form = document.querySelector( '.cc-wz form, form.cc-wz-form' );
+		/*
+		 * The step's own form, by name. This took the first form on the
+		 * page, and on the campaign's people step the first form is the
+		 * file upload: choosing a file counted as an unsaved change, the
+		 * upload then left the page, and the browser asked "Leave site?"
+		 * about a file that was on its way to being saved.
+		 */
+		var form = document.querySelector( 'form.cc-wz-form' ) || document.querySelector( '.cc-wz form' );
 
 		if ( ! form ) {
 			return;
@@ -391,7 +398,41 @@
 
 		form.addEventListener( 'input', function () { dirty = true; } );
 		form.addEventListener( 'change', function () { dirty = true; } );
-		form.addEventListener( 'submit', function () { dirty = false; } );
+
+		/* Any form on the page being sent is a save, not a way of losing one. */
+		document.addEventListener( 'submit', function () { dirty = false; }, true );
+
+		/*
+		 * "Save and exit" in the top bar was a plain link: it left, and
+		 * whatever had been typed on the step since the last Continue was
+		 * dropped. It now sends the step's form first, marked as leaving,
+		 * and the server saves it and goes to the same address the link
+		 * points at. Only on a form that saves a step — not the one that
+		 * starts an occasion or the one that pays — and still a link where
+		 * there is no such form, so it never does nothing.
+		 */
+		var exit  = document.querySelector( '.cc-wz-exit' );
+		var saves = form.querySelector( 'input[type="hidden"][name="cardsco_builder_action"], input[type="hidden"][name="cardsco_setup_action"]' );
+
+		if ( exit && saves && 'step' === saves.value ) {
+			exit.addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+
+				var add = function ( name, value ) {
+					var field = document.createElement( 'input' );
+					field.type  = 'hidden';
+					field.name  = name;
+					field.value = value;
+					form.appendChild( field );
+				};
+
+				add( 'save_exit', '1' );
+				add( 'exit_to', exit.href );
+
+				dirty = false;
+				form.submit();
+			} );
+		}
 
 		window.addEventListener( 'beforeunload', function ( e ) {
 			if ( ! dirty ) {

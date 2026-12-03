@@ -1127,7 +1127,7 @@ class CardsCo_Shortcodes {
 				array( CardsCo_Setup::ARG => (int) $programme['id'], 'step' => $step ),
 				remove_query_arg( array( 'cc_add', 'cc_added', 'cc_joined', 'cc_person', 'cc_slot', 'cc_msg', 'cardsco_error' ), $here )
 			),
-			'exit'     => $atts['exit'] ? $atts['exit'] : home_url( '/occasions/' ),
+			'exit'     => $atts['exit'] ? $atts['exit'] : CardsCo_Setup::exit_url(),
 			/*
 			 * "Add someone by hand" on the step 2 list. It used to be
 			 * whatever URL the people attribute held, which by default was
@@ -1866,20 +1866,22 @@ class CardsCo_Shortcodes {
 		$messages = CardsCo_Message::for_occasion( $type_id, $company_id );
 
 		/*
-		 * Falls back to every starter when this occasion has none of its
-		 * own. Written to show only the occasion's wording, which meant an
-		 * occasion nobody had written for lost the whole section without a
-		 * word — the screen simply had no starters on it, and nothing said
-		 * whether that was a choice or a fault. A birthday opener is still
-		 * a better place to begin than an empty box.
+		 * The chosen occasion's own wording and nothing else. When an
+		 * occasion had none this used to hand over every starter there
+		 * is, so a Work Anniversary was offered birthday openers and
+		 * money-off promotions and the list read as picked at random. An
+		 * occasion nobody has written for yet now says so, and leaves the
+		 * box to write in.
 		 */
-		$narrow = $messages;
+		$starters_for = '';
 
-		if ( ! $messages && $type_id ) {
-			$messages = CardsCo_Message::for_occasion( 0, $company_id );
+		foreach ( $types as $cc_type_row ) {
+			if ( (int) $cc_type_row['id'] === $type_id ) {
+				$starters_for = (string) $cc_type_row['label'];
+				break;
+			}
 		}
 
-		$starters_are_general = $messages && ! $narrow;
 		$fields   = CardsCo_Merge::fields_for( true );
 
 		/*
@@ -2312,6 +2314,36 @@ class CardsCo_Shortcodes {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view state.
 		$want  = isset( $_GET['step'] ) ? absint( $_GET['step'] ) : 1;
 		$error = isset( $_GET['cardsco_error'] ) ? sanitize_text_field( wp_unslash( $_GET['cardsco_error'] ) ) : '';
+
+		/*
+		 * What an upload just did. The count came back on the address and
+		 * nothing read it: a file of 25 put the first ten on the list and
+		 * said nothing about the other fifteen.
+		 */
+		$took = isset( $_GET['cardsco_took'] ) ? absint( $_GET['cardsco_took'] ) : 0;
+		$note = '';
+
+		if ( $took ) {
+			$note = sprintf(
+				/* translators: %s: how many people. */
+				_n( '%s person added from your file.', '%s people added from your file.', $took, 'cardsco' ),
+				number_format_i18n( $took )
+			);
+
+			if ( ! empty( $_GET['cardsco_full'] ) ) {
+				$note = sprintf(
+					/* translators: 1: how many were added, 2: the most an order here can go to. */
+					_n(
+						'Only the first %1$s person in your file was added. An order placed here can go to %2$s people at most. To send to more, sign up for an account.',
+						'Only the first %1$s people in your file were added. An order placed here can go to %2$s people at most. To send to more, sign up for an account.',
+						$took,
+						'cardsco'
+					),
+					number_format_i18n( $took ),
+					number_format_i18n( CardsCo_Send::cap() )
+				);
+			}
+		}
 		$pick  = isset( $_GET['card'] ) ? absint( $_GET['card'] ) : 0;
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -2434,6 +2466,19 @@ class CardsCo_Shortcodes {
 		// The footer only exists if there is something to put in it. An empty
 		// bordered strip at the bottom of the sidebar looks like a bug.
 		$has_foot = (bool) ( $atts['notifications'] || $atts['settings'] || $atts['help'] || $atts['upgrade'] );
+
+		/*
+		 * The way out. There was none anywhere in the portal: the only
+		 * "Sign out" sat on a page nobody is sent to. It goes back to the
+		 * sign-in page, or the front of the site if that is not known.
+		 */
+		$sign_out = '';
+
+		if ( is_user_logged_in() ) {
+			$after    = (string) self::page_for( 'cardsco_login' );
+			$sign_out = wp_logout_url( '' !== $after ? $after : home_url( '/' ) );
+			$has_foot = true;
+		}
 
 		$recent = CardsCo_Dashboard::recent_campaigns( (int) $atts['recent'] );
 
@@ -2903,6 +2948,7 @@ class CardsCo_Shortcodes {
 			'mail'      => '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
 			'gear'      => '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
 			'help'      => '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+			'logout'    => '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
 			'dots'      => '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
 			'plus'      => '<path d="M5 12h14"/><path d="M12 5v14"/>',
 			'close'     => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',

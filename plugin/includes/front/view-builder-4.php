@@ -31,8 +31,9 @@ $cc_max = $cc_max > 0 ? $cc_max : 400;
 			<p class="cc-bd-starters-head">
 				<?php
 				echo esc_html(
-					! empty( $starters_are_general )
-						? __( 'Start from one of ours — nothing written for this occasion yet, so here is everything', 'cardsco' )
+					'' !== (string) ( $starters_for ?? '' )
+						/* translators: %s: an occasion, such as Thank You. */
+						? sprintf( __( 'Start from one of ours for %s', 'cardsco' ), $starters_for )
 						: __( 'Start from one of ours', 'cardsco' )
 				);
 				?>
@@ -54,6 +55,13 @@ $cc_max = $cc_max > 0 ? $cc_max : 400;
 				<?php endif; ?>
 			<?php endforeach; ?>
 		</div>
+	<?php elseif ( '' !== (string) ( $starters_for ?? '' ) ) : ?>
+		<p class="cc-bd-starters-none">
+			<?php
+			/* translators: %s: an occasion, such as Work Anniversary. */
+			printf( esc_html__( 'We have no ready-written messages for %s yet. Write your own below.', 'cardsco' ), esc_html( $starters_for ) );
+			?>
+		</p>
 	<?php endif; ?>
 
 	<div class="cc-bd-field">

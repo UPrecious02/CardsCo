@@ -1341,10 +1341,29 @@ class CardsCo_Setup {
 		}
 	}
 
+	/**
+	 * Where "Save and exit" goes: the portal's list of occasions.
+	 *
+	 * @return string
+	 */
+	public static function exit_url() {
+		$list = (string) CardsCo_Shortcodes::page_for( 'cardsco_occasions' );
+
+		return '' !== $list ? $list : home_url( '/portal/occasions/' );
+	}
+
 	protected function save_step( array $programme ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in handle().
 		$step = absint( $_POST['step'] ?? 0 );
 		$step = max( 1, min( 7, $step ) );
+
+		/*
+		 * "Save and exit": keep what is on the screen, then leave. A
+		 * draft is allowed to be half done, so none of the "finish this
+		 * first" checks below stand in the way — they are all made again
+		 * before the occasion can be paid for.
+		 */
+		$leaving = isset( $_POST['save_exit'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in handle().
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- verified in handle(); each field is sanitised in fields().
 		/*
@@ -1397,7 +1416,7 @@ class CardsCo_Setup {
 			$cc_as['shipping_mode'] = $cc_mode;
 		}
 
-		for ( $cc_before = 1; $cc_before < $step; $cc_before++ ) {
+		for ( $cc_before = 1; ! $leaving && $cc_before < $step; $cc_before++ ) {
 			if ( CardsCo_Programme::step_complete( $programme, $cc_before ) || ( 5 === $step && CardsCo_Programme::step_complete( $cc_as, $cc_before ) ) ) {
 				continue;
 			}
@@ -1472,6 +1491,15 @@ class CardsCo_Setup {
 					'cardsco_error'  => $saved->get_error_message(),
 				)
 			);
+		}
+
+		if ( $leaving ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in handle().
+			$to = isset( $_POST['exit_to'] ) ? esc_url_raw( wp_unslash( $_POST['exit_to'] ) ) : '';
+
+			/* Only ever somewhere on this site: the address comes from the page, so it is checked, not trusted. */
+			wp_safe_redirect( '' !== $to ? wp_validate_redirect( $to, self::exit_url() ) : self::exit_url() );
+			exit;
 		}
 
 		$fresh = CardsCo_Programme::get( (int) $programme['id'] );

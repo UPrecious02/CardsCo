@@ -1071,6 +1071,9 @@ class CardsCo_Auth {
 	 * @return string
 	 */
 	public function login_screen( $atts ) {
+		/* So the portal's "Sign out" knows where to send somebody afterwards. */
+		CardsCo_Shortcodes::remember_page( 'cardsco_login' );
+
 		$atts = shortcode_atts(
 			array(
 				'signup'    => '',

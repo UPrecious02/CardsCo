@@ -745,9 +745,80 @@ class CardsCo_Send {
 	}
 
 	/**
-	 * Whether an address is complete enough to post to.
+	 * An address written whole in one column, laid out as the form has it.
 	 *
-	 * @param array $person One person.
+	 * A list somebody already keeps often has one "address" column:
+	 * "14 Willowbrook Lane, Reading, RG4 7QT". The form here wants a
+	 * street, a town and a postcode, and a file like that used to be
+	 * turned away with "nobody in that file had a full address" when every
+	 * row had one. The postcode is taken off the end, the town is what
+	 * comes before it, and the street is the rest.
+	 *
+	 * Left alone when the file already has its own town and postcode
+	 * columns, or when there is nothing to split.
+	 *
+	 * @param array $person name, company, line1, line2, town, postcode.
+	 * @return array The same, spread out.
+	 */
+	public static function spread_address( array $person ) {
+		$line = trim( (string) ( $person['line1'] ?? '' ) );
+
+		if ( '' === $line || false === strpos( $line, ',' ) ) {
+			return $person;
+		}
+
+		$town     = trim( (string) ( $person['town'] ?? '' ) );
+		$postcode = trim( (string) ( $person['postcode'] ?? '' ) );
+
+		if ( '' !== $town && '' !== $postcode ) {
+			return $person;
+		}
+
+		$parts = array_values( array_filter( array_map( 'trim', explode( ',', $line ) ), 'strlen' ) );
+
+		/* The postcode is the last thing written, when it is written at all. */
+		if ( '' === $postcode && $parts ) {
+			$last  = (string) end( $parts );
+			$found = (string) cardsco_extract_postcode( $last );
+
+			if ( '' !== $found ) {
+				$postcode = $found;
+				$left     = trim( (string) preg_replace( '/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i', '', $last ), " \t,." );
+
+				array_pop( $parts );
+
+				if ( '' !== $left ) {
+					$parts[] = $left;
+				}
+			}
+		}
+
+		/* Then the town, with the street before it. */
+		if ( '' === $town && count( $parts ) >= 2 ) {
+			$town = (string) array_pop( $parts );
+		}
+
+		if ( ! $parts ) {
+			return $person;
+		}
+
+		$person['line1']    = (string) array_shift( $parts );
+		$person['town']     = $town;
+		$person['postcode'] = $postcode;
+
+		if ( $parts && '' === trim( (string) ( $person['line2'] ?? '' ) ) ) {
+			$person['line2'] = implode( ', ', $parts );
+		} elseif ( $parts ) {
+			$person['line1'] .= ', ' . implode( ', ', $parts );
+		}
+
+		return $person;
+	}
+
+	/**
+	 * Whether somebody has everything a card needs to be posted to them.
+	 *
+	 * @param array $person One entry.
 	 * @return bool
 	 */
 	public static function postable( array $person ) {
@@ -1680,6 +1751,8 @@ class CardsCo_Send {
 			);
 
 			/* Anyone we could not post to is left out rather than guessed at. */
+			$person = self::spread_address( $person );
+
 			if ( self::postable( $person ) ) {
 				$people[] = $person;
 			}

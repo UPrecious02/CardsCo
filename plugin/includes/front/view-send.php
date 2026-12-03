@@ -16,6 +16,7 @@
  * @var array  $order Card price and total. Postage is inside the price.
  * @var string $here  This page.
  * @var string $error Anything to tell them.
+ * @var string $note  What an upload just did, when it worked.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -97,6 +98,8 @@ $cc_shown = 0;
 
 	<?php if ( $error ) : ?>
 		<p class="cc-send-error" role="alert"><?php echo esc_html( $error ); ?></p>
+	<?php elseif ( ! empty( $note ) ) : ?>
+		<p class="cc-send-note" role="status"><?php echo esc_html( $note ); ?></p>
 	<?php endif; ?>
 
 	<?php

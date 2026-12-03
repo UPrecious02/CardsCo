@@ -1873,6 +1873,24 @@ a.cc-notice-row:focus-visible { outline: 2px solid var(--cc-accent-default); out
 /* Nothing on the left, so the icons sit to the right on their own. */
 .cc-nav-foot > .cc-nav-actions:only-child { margin-left: auto; }
 
+/* Sign out, on the left of the footer: said in words, since nobody guesses it from an icon. */
+.cc-nav-out {
+	display: flex;
+	align-items: center;
+	gap: var(--cc-space-6);
+	min-width: 0;
+	padding: var(--cc-space-6) var(--cc-space-8);
+	border-radius: var(--cc-radius-md);
+	font-size: var(--cc-body-s-size);
+	line-height: var(--cc-body-s-line);
+	font-weight: var(--cc-weight-medium, 500);
+	color: var(--cc-text-secondary);
+	text-decoration: none;
+}
+.cc-nav-out:hover { background: var(--cc-bg-subtle); color: var(--cc-text-primary); }
+.cc-nav-out:focus-visible { outline: 2px solid var(--cc-accent-default); outline-offset: 2px; }
+.cc-nav-out .cc-nav-glyph { width: 16px; height: 16px; flex: 0 0 16px; }
+
 .cc-nav-upgrade {
 	display: flex;
 	align-items: center;
@@ -1928,6 +1946,7 @@ a.cc-notice-row:focus-visible { outline: 2px solid var(--cc-accent-default); out
 	.cc-nav.is-rail .cc-nav-section,
 	.cc-nav.is-rail .cc-nav-recent,
 	.cc-nav.is-rail .cc-nav-nothing,
+	.cc-nav.is-rail .cc-nav-out span,
 	.cc-nav.is-rail .cc-nav-upgrade span,
 	.cc-nav.is-rail .cc-nav-logo span,
 	.cc-nav.is-rail [data-cc-find-toggle] { display: none; }
@@ -2164,6 +2183,8 @@ a.cc-notice-row:focus-visible { outline: 2px solid var(--cc-accent-default); out
 		transform: translateX(-100%);
 		transition: transform .2s ease;
 		box-shadow: var(--cc-shadow-lg);
+		/* Room under the footer for a phone's home bar, so Sign out is never sat beneath it. */
+		padding-bottom: calc(var(--cc-space-12) + env(safe-area-inset-bottom, 0px));
 	}
 
 	.cc-nav.is-open { transform: translateX(0); }
@@ -6835,6 +6856,41 @@ fieldset.cc-bd-field { padding: 0; border: 0; min-width: 0; }
 	color: var(--cc-status-error-solid);
 	font-weight: var(--cc-weight-medium);
 }
+
+/* Step 4, for an occasion with no ready-written messages of its own. */
+.cc .cc-bd-starters-none {
+	margin: 0 0 var(--cc-space-16);
+	font-size: var(--cc-body-s-size);
+	line-height: var(--cc-body-s-line);
+	color: var(--cc-text-secondary);
+}
+
+/* Step 1, when the occasion came with the link: the answer as a line, the list behind "Change". */
+.cc-bd-occ-line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--cc-space-16);
+	padding: var(--cc-space-12) var(--cc-space-16);
+	border: 1px solid var(--cc-border-subtle);
+	border-radius: var(--cc-radius-md);
+	background: var(--cc-bg-subtle);
+	cursor: pointer;
+	list-style: none;
+}
+.cc-bd-occ-line::-webkit-details-marker { display: none; }
+.cc-bd-occ-name { font-weight: var(--cc-weight-semi); color: var(--cc-text-primary); }
+.cc-bd-occ-change {
+	flex: none;
+	font-size: var(--cc-body-s-size);
+	font-weight: var(--cc-weight-semi);
+	color: var(--cc-accent-default);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.cc-bd-occ[open] .cc-bd-occ-change { visibility: hidden; }
+.cc-bd-occ-list { margin-top: var(--cc-space-12); }
+.cc-bd-occ-line:focus-visible { outline: 2px solid var(--cc-accent-default); outline-offset: 2px; }
 
 #cc-bd-date.is-bad,
 .cc-bd-field textarea.is-bad,

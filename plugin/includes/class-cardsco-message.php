@@ -347,6 +347,21 @@ class CardsCo_Message {
 		}
 
 		/*
+		 * Customers are only ever offered the messages written for the
+		 * occasion they chose. So an occasion with none offers none, and
+		 * this is the one place that says which those are.
+		 */
+		$bare = self::occasions_without();
+
+		if ( $bare && 'edit' === $screen->base ) {
+			echo '<div class="notice notice-info"><p><strong>' .
+				esc_html__( 'No messages are written for these occasions yet:', 'cardsco' ) . '</strong> ' .
+				esc_html( implode( ', ', $bare ) ) . '. ' .
+				esc_html__( 'Customers who choose one are shown no starters, only the box to write their own. To fix that, add a message and tick the occasion under “Suits these occasions”.', 'cardsco' ) .
+				'</p></div>';
+		}
+
+		/*
 		 * The starter set is the client's own wording now, not a handful of
 		 * invented examples, so the offer stands whenever any of it is
 		 * missing rather than only on an empty library. Pressing the button
@@ -417,6 +432,47 @@ class CardsCo_Message {
 	 */
 	/**
 	 * How many of the client's starter messages are not in the library.
+	 *
+	 * @return int
+	 */
+	public static function occasions_without() {
+		$counts = array();
+
+		$ids = get_posts(
+			array(
+				'post_type'        => self::POST_TYPE,
+				'post_status'      => 'publish',
+				'posts_per_page'   => -1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
+				'no_found_rows'    => true,
+			)
+		);
+
+		foreach ( $ids as $id ) {
+			/* A company's own saved wording is theirs alone; it fills nobody else's list. */
+			if ( (int) get_post_meta( $id, CardsCo_Card::COMPANY, true ) > 0 || '' === trim( self::text( $id ) ) ) {
+				continue;
+			}
+
+			foreach ( (array) get_post_meta( $id, self::OCCASION, false ) as $type_id ) {
+				$counts[ (int) $type_id ] = ( $counts[ (int) $type_id ] ?? 0 ) + 1;
+			}
+		}
+
+		$bare = array();
+
+		foreach ( CardsCo_Occasion_Type::all( 0 ) as $type ) {
+			if ( empty( $counts[ (int) $type['id'] ] ) ) {
+				$bare[] = (string) $type['label'];
+			}
+		}
+
+		return $bare;
+	}
+
+	/**
+	 * How many of the starter set are not in the library.
 	 *
 	 * @return int
 	 */

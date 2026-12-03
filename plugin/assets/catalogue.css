@@ -861,6 +861,16 @@ a.cc-coll-card:focus-visible {
 	font-size: 14px;
 }
 
+.cc-send-note {
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid #CFE3D8;
+	border-radius: 10px;
+	background: #EEF6F1;
+	color: #14231B;
+	font-size: 14px;
+}
+
 /* --- fields --- */
 
 .cc-send-fields {

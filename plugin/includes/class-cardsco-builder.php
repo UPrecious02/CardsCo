@@ -384,7 +384,7 @@ class CardsCo_Builder {
 			self::go( $back );
 		}
 
-		$this->tick( $campaign, $read['recipient_ids'] );
+		$this->tick( $this->keep_ticks( $campaign ), $read['recipient_ids'] );
 
 		$summary               = (array) $read['summary'];
 		$back['cc_up_added']   = (int) ( $summary['added'] ?? 0 );
@@ -442,11 +442,48 @@ class CardsCo_Builder {
 			self::go( $back );
 		}
 
-		$this->tick( $campaign, array( (int) $recipient ) );
+		$this->tick( $this->keep_ticks( $campaign ), array( (int) $recipient ) );
 
 		$back['cc_added'] = (int) $recipient;
 
 		self::go( $back );
+	}
+
+	/**
+	 * Save the ticks that came along with an upload or a hand-added person.
+	 *
+	 * Either of those reloads the step, and whoever had been ticked or
+	 * unticked in the list since it was last saved used to be lost with
+	 * the page. The browser sends the list as it stood; it is saved first
+	 * and the new people are ticked on top of it.
+	 *
+	 * @param array $campaign Campaign row.
+	 * @return array The campaign as it now is.
+	 */
+	protected function keep_ticks( array $campaign ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in handle().
+		if ( empty( $_POST['cc_keep'] ) ) {
+			return $campaign;
+		}
+
+		$sent = static function ( $key ) {
+			return isset( $_POST[ $key ] ) && is_array( $_POST[ $key ] ) ? array_map( 'absint', wp_unslash( $_POST[ $key ] ) ) : array();
+		};
+
+		$audience = CardsCo_Campaign::clean_audience(
+			array(
+				'segments'   => $sent( 'segments' ),
+				'recipients' => $sent( 'recipients' ),
+				'exclude'    => $sent( 'exclude' ),
+			)
+		);
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		CardsCo_Campaign::update( (int) $campaign['id'], array( 'audience' => $audience ) );
+
+		$fresh = CardsCo_Campaign::get( (int) $campaign['id'] );
+
+		return $fresh ? $fresh : $campaign;
 	}
 
 	/**

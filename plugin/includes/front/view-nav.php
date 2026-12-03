@@ -255,6 +255,14 @@ foreach ( $items as $cc_item ) {
 
 	<?php if ( $has_foot ) : ?>
 		<div class="cc-nav-foot">
+			<?php if ( ! empty( $sign_out ) ) : ?>
+				<a class="cc-nav-out" href="<?php echo esc_url( $sign_out ); ?>"
+					data-cc-findable="<?php esc_attr_e( 'Sign out', 'cardsco' ); ?>"
+					aria-label="<?php esc_attr_e( 'Sign out', 'cardsco' ); ?>">
+					<?php echo call_user_func( array( $cc, 'icon' ), 'logout', 'cc-nav-glyph' ); // phpcs:ignore WordPress.Security.EscapeOutput -- inline svg built in PHP. ?>
+					<span><?php esc_html_e( 'Sign out', 'cardsco' ); ?></span>
+				</a>
+			<?php endif; ?>
 			<?php if ( $atts['upgrade'] ) : ?>
 				<a class="cc-nav-upgrade" href="<?php echo esc_url( $atts['upgrade'] ); ?>">
 					<?php echo call_user_func( array( $cc, 'icon' ), 'spark', 'cc-nav-glyph' ); // phpcs:ignore WordPress.Security.EscapeOutput -- inline svg built in PHP. ?>

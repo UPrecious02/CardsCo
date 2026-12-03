@@ -43,6 +43,54 @@ defined( 'ABSPATH' ) || exit;
 			 * before any script runs.
 			 */
 			?>
+			<?php
+			/*
+			 * Somebody who arrives having already said which occasion —
+			 * "Set up" on Thank You, say — is not asked again. The answer
+			 * is shown as a line, with the list folded behind "Change" for
+			 * the day they picked the wrong one. A <details>, so it opens
+			 * with no script, and the ticked radio inside is still sent
+			 * with the form while it is shut.
+			 */
+			$cc_chosen = '';
+
+			foreach ( $types as $cc_type ) {
+				if ( (int) $campaign['occasion_type_id'] === (int) $cc_type['id'] ) {
+					$cc_chosen = (string) $cc_type['label'];
+					break;
+				}
+			}
+			?>
+			<?php if ( '' !== $cc_chosen ) : ?>
+				<details class="cc-bd-occ">
+					<summary class="cc-bd-occ-line">
+						<span class="cc-bd-occ-name" data-cc-occ-name><?php echo esc_html( $cc_chosen ); ?></span>
+						<span class="cc-bd-occ-change"><?php esc_html_e( 'Change', 'cardsco' ); ?></span>
+					</summary>
+					<div class="cc-bd-occ-list">
+					<?php if ( count( $types ) > 8 ) : ?>
+						<input type="search" class="cc-bd-filter" data-cc-filter
+							placeholder="<?php esc_attr_e( 'Search occasions…', 'cardsco' ); ?>"
+							aria-label="<?php esc_attr_e( 'Search occasions', 'cardsco' ); ?>" />
+					<?php endif; ?>
+
+					<div class="cc-bd-radios">
+						<?php foreach ( $types as $cc_type ) : ?>
+							<?php $cc_on = (int) $campaign['occasion_type_id'] === (int) $cc_type['id']; ?>
+							<label class="cc-bd-radio<?php echo $cc_on ? ' is-on' : ''; ?>">
+								<input type="radio" name="occasion_type_id" value="<?php echo esc_attr( (int) $cc_type['id'] ); ?>"
+									<?php checked( $cc_on ); ?> required />
+								<span class="cc-bd-radio-name"><?php echo esc_html( $cc_type['label'] ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+
+					<p class="cc-bd-none" data-cc-filter-none hidden>
+						<?php esc_html_e( 'Nothing matches that. Clear the search to see them all.', 'cardsco' ); ?>
+					</p>
+					</div>
+				</details>
+			<?php else : ?>
 			<?php if ( count( $types ) > 8 ) : ?>
 				<input type="search" class="cc-bd-filter" data-cc-filter
 					placeholder="<?php esc_attr_e( 'Search occasions…', 'cardsco' ); ?>"
@@ -63,6 +111,7 @@ defined( 'ABSPATH' ) || exit;
 			<p class="cc-bd-none" data-cc-filter-none hidden>
 				<?php esc_html_e( 'Nothing matches that. Clear the search to see them all.', 'cardsco' ); ?>
 			</p>
+			<?php endif; ?>
 		<?php endif; ?>
 	</fieldset>
 

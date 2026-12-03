@@ -149,6 +149,69 @@ window.CardsCo.add( function () {
 
 	/* ---------------------------------------------------------- step 4 */
 
+	/*
+	 * Step 2 has three forms: the upload, "add someone manually", and the
+	 * list of people itself. Sending either of the first two reloads the
+	 * page, and anybody ticked or unticked in the list since it was last
+	 * saved went with it. So the ticks travel with them and are saved
+	 * first — the page that comes back is the one that was left, plus the
+	 * people just added.
+	 */
+	document.addEventListener( 'submit', function ( e ) {
+		var going = e.target;
+		var main  = document.getElementById( 'ccBdForm' );
+
+		if ( ! going || ! main || going === main || ! going.matches || ! going.matches( '#ccBdUpload, .cc-bd-one' ) ) {
+			return;
+		}
+
+		if ( going.querySelector( 'input[name="cc_keep"]' ) ) {
+			return;
+		}
+
+		var put = function ( name, value ) {
+			var field = document.createElement( 'input' );
+			field.type  = 'hidden';
+			field.name  = name;
+			field.value = value;
+			going.appendChild( field );
+		};
+
+		put( 'cc_keep', '1' );
+
+		Array.prototype.forEach.call(
+			main.querySelectorAll( 'input[name="recipients[]"], input[name="segments[]"], input[name="exclude[]"]' ),
+			function ( box ) {
+				if ( 'checkbox' === box.type && ! box.checked ) {
+					return;
+				}
+
+				if ( '' !== box.value ) {
+					put( box.name, box.value );
+				}
+			}
+		);
+	}, true );
+
+	/* Step 1: an occasion picked from behind "Change" shows in the line above the list. */
+	var occName = document.querySelector( '[data-cc-occ-name]' );
+
+	if ( occName ) {
+		document.addEventListener( 'change', function ( e ) {
+			var box = e.target;
+
+			if ( ! box || 'occasion_type_id' !== box.name || ! box.checked ) {
+				return;
+			}
+
+			var label = box.parentNode.querySelector( '.cc-bd-radio-name' );
+
+			if ( label ) {
+				occName.textContent = label.textContent;
+			}
+		} );
+	}
+
 	var text = document.querySelector( '#cc-bd-msg' );
 
 	if ( text ) {
