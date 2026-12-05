@@ -6266,6 +6266,23 @@ fieldset.cc-bd-field { padding: 0; border: 0; min-width: 0; }
 }
 .cc-bd-ship .cc-addr { margin-top: var(--cc-space-16); }
 
+/* One design only, and why. Both routes, so not under a builder name. */
+.cc .cc-one-design {
+	margin: 0 0 var(--cc-space-16);
+	max-width: 640px;
+	font-size: var(--cc-body-s-size);
+	line-height: var(--cc-body-s-line);
+	color: var(--cc-text-secondary);
+}
+
+.cc .cc-one-design a {
+	color: var(--cc-text-link);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	white-space: nowrap;
+}
+
 /* --- several designs --- */
 
 .cc .cc-bd-mix-lead {

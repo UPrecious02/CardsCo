@@ -60,6 +60,21 @@ defined( 'ABSPATH' ) || exit;
 		</p>
 	<?php endif; ?>
 
+	<?php
+	/* One design only: say why, and where that was decided. */
+	$cc_one = ( ! $cc_multi && $cards )
+		? CardsCo_Mix::one_design_note( $cc_total, CardsCo_Campaign::one_address( $campaign ), (int) $campaign['company_id'] )
+		: null;
+	?>
+	<?php if ( $cc_one ) : ?>
+		<p class="cc-one-design">
+			<?php echo esc_html( $cc_one['text'] ); ?>
+			<?php if ( ! empty( $cc_one['switch'] ) ) : ?>
+				<a href="<?php echo esc_url( add_query_arg( 'step', 1, $links['here'] ) ); ?>"><?php esc_html_e( 'Switch to a bulk order', 'cardsco' ); ?></a>
+			<?php endif; ?>
+		</p>
+	<?php endif; ?>
+
 	<?php if ( ! $cards ) : ?>
 		<p class="cc-bd-none"><?php esc_html_e( 'There are no cards for this occasion yet. Go back a step and choose another, or tell us.', 'cardsco' ); ?></p>
 	<?php else : ?>

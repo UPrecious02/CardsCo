@@ -528,6 +528,15 @@ class CardsCo_Message {
 			$type = $type_slug ? CardsCo_Occasion_Type::get_by_slug( $type_slug ) : null;
 
 			/*
+			 * Written for an occasion this site does not have. Left out:
+			 * a message filed under no occasion belongs to none of them,
+			 * and would sit in the library where nobody is offered it.
+			 */
+			if ( $type_slug && ! $type ) {
+				continue;
+			}
+
+			/*
 			 * Idempotent: the admin button can be pressed twice, and a
 			 * library of duplicates is worse than one that did nothing.
 			 */

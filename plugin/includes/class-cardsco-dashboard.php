@@ -1588,6 +1588,10 @@ class CardsCo_Dashboard {
 			'multi'    => $multi,
 			'limit'    => $limit,
 			'quantity' => $quantity,
+			/* Why only one, where it is only one. */
+			'one_note' => $programme['id']
+				? CardsCo_Mix::one_design_note( $quantity, CardsCo_Programme::one_address( $programme ), (int) $programme['company_id'] )
+				: null,
 			'picked'   => count( $picked ),
 			/* What is wrong with what is chosen, if anything, so the step
 			   can say so before Continue is pressed rather than after. */

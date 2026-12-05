@@ -64,6 +64,15 @@ $cc_multi = ! empty( $cards['multi'] );
 		</p>
 	<?php endif; ?>
 
+	<?php if ( ! $cc_multi && ! empty( $cards['one_note'] ) ) : ?>
+		<p class="cc-one-design">
+			<?php echo esc_html( $cards['one_note']['text'] ); ?>
+			<?php if ( ! empty( $cards['one_note']['switch'] ) ) : ?>
+				<a href="<?php echo esc_url( add_query_arg( 'step', 1, $links['here_step'] ) ); ?>"><?php esc_html_e( 'Switch to a bulk order', 'cardsco' ); ?></a>
+			<?php endif; ?>
+		</p>
+	<?php endif; ?>
+
 	<?php if ( ! empty( $cards['problems'] ) ) : ?>
 		<div class="cc-mix-warn" role="alert">
 			<?php foreach ( $cards['problems'] as $cc_problem ) : ?>

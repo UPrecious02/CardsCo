@@ -187,4 +187,155 @@ return array(
 
 	array( 'promotion', 'thankful', 'Promotion — thank-you reward',
 		'We appreciate your continued support and wanted to give you something in return. Enjoy [reward or offer] on your next purchase as a thank-you for choosing us.' ),
+
+	/*
+	 * ---------------------------------------------------------------------
+	 * Supplied 5 December 2026 ("MESSAGES"), for the occasions that had
+	 * nothing written: forty-one, the client's wording as it stands. The
+	 * same two mechanical changes as above: (first name) is {first name}
+	 * and (company), which in every one of these is the sender, is
+	 * {our company}. [discount or offer] is left in square brackets so the
+	 * sender has to put their own words there.
+	 * ---------------------------------------------------------------------
+	 */
+
+	/* Work anniversary */
+
+	array( 'work-anniversary', 'warm', 'Work anniversary — energy and ideas',
+		"Happy work anniversary, {first name}! Thank you for the energy, ideas and hard work you bring every day. We're glad you're on this team." ),
+
+	array( 'work-anniversary', 'warm', 'Work anniversary — from all of us',
+		"Happy work anniversary from all of us at {our company}! You're amazing and we're so grateful to have you on our team. It's another year of great work, and we can't wait to see what you do next." ),
+
+	array( 'work-anniversary', 'sincere', 'Work anniversary — more wins together',
+		"Happy work anniversary! It's been a pleasure working alongside you this past year. Here's to more wins together." ),
+
+	array( 'work-anniversary', 'thankful', 'Work anniversary — another year',
+		"Cheers to another year, {first name}! We appreciate your commitment and everything you've helped us build." ),
+
+	array( 'work-anniversary', 'thankful', 'Work anniversary — showing up',
+		"Happy work anniversary! Thank you for showing up, stepping up and making work better for everyone around you." ),
+
+	array( 'work-anniversary', 'thankful', 'Work anniversary — grateful for every bit',
+		"Another year of you at {our company}, and we're grateful for every bit of it. Happy work anniversary, {first name}!" ),
+
+	array( 'work-anniversary', 'warm', 'Work anniversary — part of the team',
+		"Cheers to another year! We hope you've enjoyed being part of the team as much as we've enjoyed working with you. Happy work anniversary!" ),
+
+
+	/* Welcome */
+
+	array( 'welcome', 'warm', 'Welcome — to the team',
+		"Welcome to the team, {first name}! We're excited to have you with us and can't wait to see the great work you'll do here." ),
+
+	array( 'welcome', 'warm', 'Welcome — here to help',
+		"Welcome to {our company}! We're so glad you've joined us. If you need anything as you settle in, we're here to help." ),
+
+	array( 'welcome', 'warm', 'Welcome — just the beginning',
+		"Welcome aboard, {first name}! This is just the beginning, and we're happy to be starting this journey with you." ),
+
+	array( 'welcome', 'formal', 'Welcome — a great partnership',
+		"Welcome to {our company}! Thank you for choosing to work with us. We look forward to a great partnership." ),
+
+	array( 'welcome', 'sincere', 'Welcome — new customer',
+		"Hi {first name}, welcome! We're glad to have you as a customer and we'll do our best to make every experience a good one." ),
+
+	array( 'welcome', 'warm', 'Welcome — from all of us',
+		"A warm welcome from all of us at {our company}! We're excited to have you here and look forward to working together." ),
+
+	array( 'welcome', 'warm', 'Welcome — joining offer',
+		"Welcome to {our company}! As a thank you for joining us, enjoy [discount or offer] on us." ),
+
+
+	/* Congratulations */
+
+	array( 'congratulations', 'sincere', 'Congratulations — you worked hard',
+		"Congratulations, {first name}! You worked hard for this, and it shows. We're proud to celebrate this moment with you. Well done!" ),
+
+	array( 'congratulations', 'warm', 'Congratulations — from all of us',
+		"Congratulations from all of us at {our company}! This is well deserved, and we're so proud of you." ),
+
+	array( 'congratulations', 'playful', 'Congratulations — cheering you on',
+		"Huge congratulations! This is something to be proud of, and we're cheering you on all the way." ),
+
+	array( 'congratulations', 'warm', 'Congratulations — new role',
+		"Congratulations on your new role, {first name}! We're excited to see all the wonderful work you'll do as you take on this new chapter." ),
+
+	array( 'congratulations', 'warm', 'Congratulations — well done',
+		"Well done, {first name}! Your dedication made this happen. Here's to many more wins. Proud of you!" ),
+
+	array( 'congratulations', 'sincere', 'Congratulations — milestone',
+		"Congratulations on this milestone! It's been a joy watching you get here, and we can't wait to see where you go next." ),
+
+	array( 'congratulations', 'warm', 'Congratulations — celebration offer',
+		"Congratulations! To celebrate with you, enjoy [discount or offer] from all of us at {our company}." ),
+
+
+	/* Eid al-Fitr */
+
+	array( 'eid-al-fitr', 'warm', 'Eid — joy and peace',
+		"Eid Mubarak, {first name}! May this Eid fill your home with joy, peace and good company." ),
+
+	array( 'eid-al-fitr', 'warm', 'Eid — from all of us',
+		"Eid Mubarak from all of us at {our company}! We wish you and your loved ones a blessed and happy celebration." ),
+
+	array( 'eid-al-fitr', 'warm', 'Eid — as Ramadan ends',
+		"As Ramadan comes to an end, we wish you a joyful Eid full of love, laughter and good food. Eid Mubarak!" ),
+
+	array( 'eid-al-fitr', 'thankful', 'Eid — to the team',
+		"Eid Mubarak! Thank you for being part of our team. Enjoy a peaceful, well-deserved celebration with family and friends." ),
+
+	array( 'eid-al-fitr', 'sincere', 'Eid — the days ahead',
+		"Wishing you a blessed Eid al-Fitr! May the days ahead bring you peace, good health and many reasons to smile." ),
+
+	array( 'eid-al-fitr', 'thankful', 'Eid — thank you for your trust',
+		"Eid Mubarak! Thank you for your continued trust in {our company}. We wish you and your family a beautiful celebration." ),
+
+	array( 'eid-al-fitr', 'warm', 'Eid — celebration offer',
+		"Eid Mubarak! Celebrate with us and enjoy [discount or offer] this Eid." ),
+
+
+	/* Diwali */
+
+	array( 'diwali', 'warm', 'Diwali — festival of lights',
+		"Happy Diwali, {first name}! May the festival of lights bring warmth, joy and prosperity to you and your family." ),
+
+	array( 'diwali', 'warm', 'Diwali — from all of us',
+		"Happy Diwali from all of us at {our company}! We hope your celebration is bright, joyful and full of love." ),
+
+	array( 'diwali', 'warm', 'Diwali — light and laughter',
+		"Wishing you a Diwali filled with light, laughter and sweet moments with the people you love." ),
+
+	array( 'diwali', 'thankful', 'Diwali — to the team',
+		"Happy Diwali! Thank you for being a valued part of our team. We wish you a bright and prosperous year ahead." ),
+
+	array( 'diwali', 'sincere', 'Diwali — new opportunities',
+		"May this Diwali light the way to new opportunities, good health and happiness. Happy Diwali, {first name}!" ),
+
+	array( 'diwali', 'thankful', 'Diwali — to a partner',
+		"Happy Diwali! We're grateful for your partnership and wish you and your loved ones a joyful festival of lights." ),
+
+	array( 'diwali', 'warm', 'Diwali — seasonal offer',
+		"Happy Diwali! Light up the season with [discount or offer], our gift to you." ),
+
+
+	/* New Year */
+
+	array( 'new-year', 'warm', 'New year — good health',
+		"Happy New Year, {first name}! May this year bring you good health, fresh opportunities and plenty of reasons to celebrate." ),
+
+	array( 'new-year', 'thankful', 'New year — from all of us',
+		"Happy New Year from all of us at {our company}! Thank you for being part of our success story. Let's make this year a great one." ),
+
+	array( 'new-year', 'thankful', 'New year — new wins',
+		"New year, new wins! Thank you for all you did last year, {first name}. We're excited for what we'll achieve together." ),
+
+	array( 'new-year', 'thankful', 'New year — to a partner',
+		"Happy New Year! We're grateful for your partnership and look forward to doing even greater things with you this year. Wishing you all the best!" ),
+
+	array( 'new-year', 'warm', 'New year — fresh start',
+		"Cheers to a fresh start! Wishing you a happy, healthy and successful New Year." ),
+
+	array( 'new-year', 'thankful', 'New year — thank-you offer',
+		"Happy New Year! Start the year with [discount or offer], our thank you for sticking with us." ),
 );

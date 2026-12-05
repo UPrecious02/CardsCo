@@ -154,6 +154,13 @@ class CardsCo_Plugin {
 			CardsCo_Message::seed();
 		}
 
+		// 1.6.16 adds the client's wording for work anniversaries, welcomes,
+		// congratulations, Eid, Diwali and the new year, which had none. The
+		// same second pass as 0.96.0, for the same reason.
+		if ( $stored && version_compare( $stored, '1.6.16', '<' ) && class_exists( 'CardsCo_Message' ) ) {
+			CardsCo_Message::seed();
+		}
+
 		update_option( 'cardsco_version', CARDSCO_VERSION, false );
 	}
 

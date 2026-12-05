@@ -79,6 +79,51 @@ class CardsCo_Mix {
 	}
 
 	/**
+	 * Why this order takes one design, in a line, for the step that picks it.
+	 *
+	 * Somebody with twenty-eight people on a list sees one design allowed
+	 * and nothing to say why. The reason is the answer given on step 1, so
+	 * the line names it and, where changing that answer would help, says
+	 * so: 'switch' is true only when a bulk order of this size really
+	 * would carry more than one.
+	 *
+	 * @param int  $quantity    How many cards.
+	 * @param bool $one_address Whether they all go to one address.
+	 * @param int  $company_id  Company.
+	 * @return array{text:string, switch:bool}|null Null where several are allowed, or bulk is not sold.
+	 */
+	public static function one_design_note( $quantity, $one_address, $company_id = 0 ) {
+		$quantity = (int) $quantity;
+		$from     = (int) CardsCo_Settings::get( 'bulk_from', null, $company_id );
+
+		if ( $from < 1 || self::design_limit( $quantity, $one_address, $company_id ) > self::DESIGNS_SINGLE ) {
+			return null;
+		}
+
+		if ( $one_address ) {
+			return array(
+				/* translators: 1: how many cards a bulk order starts at, 2: how many cards this order has. */
+				'text'   => sprintf( __( 'A bulk order can mix designs from %1$s cards. This one has %2$s, so it takes one design.', 'cardsco' ), number_format_i18n( $from ), number_format_i18n( $quantity ) ),
+				'switch' => false,
+			);
+		}
+
+		if ( $quantity >= $from ) {
+			return array(
+				/* translators: %s: how many designs a bulk order of this size may carry. */
+				'text'   => sprintf( __( 'Single cards take one design. A bulk order can mix up to %s.', 'cardsco' ), number_format_i18n( self::design_limit( $quantity, true, $company_id ) ) ),
+				'switch' => true,
+			);
+		}
+
+		return array(
+			/* translators: 1: how many cards a bulk order starts at, 2: how many designs it may carry. */
+			'text'   => sprintf( __( 'Single cards take one design. A bulk order of %1$s or more cards to one address can mix up to %2$s.', 'cardsco' ), number_format_i18n( $from ), number_format_i18n( self::DESIGNS_BULK ) ),
+			'switch' => false,
+		);
+	}
+
+	/**
 	 * How many messages an order may carry.
 	 *
 	 * As many as it may carry designs where it is a bulk order, and never
